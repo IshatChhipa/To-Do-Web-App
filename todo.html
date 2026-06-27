@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f2ff;
+      --card: #ffffff;
+      --text-primary: #1a1a2e;
+      --text-secondary: #6b6880;
+      --text-tertiary: #b0adbe;
+      --border: rgba(83,74,183,0.12);
+      --border-hover: rgba(83,74,183,0.28);
+      --purple-50: #EEEDFE;
+      --purple-200: #AFA9EC;
+      --purple-400: #7F77DD;
+      --purple-600: #534AB7;
+      --purple-800: #3C3489;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #13111f;
+        --card: #1e1c2e;
+        --text-primary: #f0eeff;
+        --text-secondary: #9d99b8;
+        --text-tertiary: #5a5870;
+        --border: rgba(175,169,236,0.12);
+        --border-hover: rgba(175,169,236,0.28);
+        --purple-50: #2a2548;
+        --purple-200: #534AB7;
+        --purple-400: #7F77DD;
+        --purple-800: #CECBF6;
+      }
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .app { width: 100%; max-width: 560px; }
+
+    /* ── Hero banner ── */
+    .hero {
+      background: linear-gradient(135deg, #534AB7 0%, #7F77DD 60%, #9F99E8 100%);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 1.5rem 1.5rem;
+      margin-bottom: 1.25rem;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(83,74,183,0.28);
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      right: -40px; top: -40px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: 50px; bottom: -50px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+    }
+    .hero-greeting {
+      font-size: 12px;
+      opacity: 0.75;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .hero-title { font-size: 26px; font-weight: 700; margin-bottom: 1.25rem; }
+    .stats-row { display: flex; gap: 10px; position: relative; z-index: 1; }
+    .stat {
+      background: rgba(255,255,255,0.18);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      flex: 1;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .stat-num { font-size: 24px; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: 11px; opacity: 0.7; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* ── Input card ── */
+    .input-card {
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 12px rgba(83,74,183,0.06);
+    }
+    .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 0; }
+    .input-row input[type=text] {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-family: inherit;
+      background: transparent;
+      color: var(--text-primary);
+      padding: 4px 0;
+    }
+    .input-row input[type=text]::placeholder { color: var(--text-tertiary); }
+    .add-fab {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--purple-600);
+      border: none; color: #fff;
+      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .add-fab:hover { background: var(--purple-800); transform: scale(1.08); }
+
+    .divider { height: 0.5px; background: var(--border); margin: 12px 0; }
+
+    .prio-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .prio-label { font-size: 12px; color: var(--text-tertiary); margin-right: 2px; }
+    .prio-chip {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 500;
+      border: 0.5px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .prio-chip:hover { border-color: var(--border-hover); }
+    .prio-chip.sel-high { background: #EEEDFE; border-color: #534AB7; color: #3C3489; }
+    .prio-chip.sel-med  { background: #FAEEDA; border-color: #BA7517; color: #633806; }
+    .prio-chip.sel-low  { background: #EAF3DE; border-color: #639922; color: #27500A; }
+
+    @media (prefers-color-scheme: dark) {
+      .prio-chip.sel-high { background: #26215C; color: #CECBF6; border-color: #534AB7; }
+      .prio-chip.sel-med  { background: #412402; color: #FAC775; border-color: #854F0B; }
+      .prio-chip.sel-low  { background: #173404; color: #C0DD97; border-color: #3B6D11; }
+    }
+
+    /* ── Filters ── */
+    .filters { display: flex; gap: 6px; margin-bottom: 1rem; }
+    .filter-btn {
+      padding: 6px 16px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 500;
+      border-radius: 20px;
+      border: 0.5px solid var(--border);
+      background: var(--card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--border-hover); }
+    .filter-btn.active {
+      background: #EEEDFE;
+      border-color: #534AB7;
+      color: #3C3489;
+    }
+    @media (prefers-color-scheme: dark) {
+      .filter-btn.active { background: #26215C; color: #CECBF6; border-color: #534AB7; }
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    /* ── Todo items ── */
+    .todo-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.15s, opacity 0.25s, transform 0.15s;
+      box-shadow: 0 1px 4px rgba(83,74,183,0.04);
+      animation: slideIn 0.22s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .todo-item:hover { border-color: var(--border-hover); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(83,74,183,0.1); }
+    .todo-item.done { opacity: 0.42; }
+
+    .check-btn {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--purple-200);
+      background: transparent;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 0;
+    }
+    .check-btn:hover { border-color: var(--purple-600); background: var(--purple-50); }
+    .check-btn.checked { background: var(--purple-600); border-color: var(--purple-600); }
+    .check-btn.checked .ti-check { color: #fff; }
+    .check-btn .ti-check { font-size: 13px; color: transparent; transition: color 0.15s; }
+
+    .todo-body { flex: 1; min-width: 0; }
+    .todo-text { font-size: 14px; color: var(--text-primary); line-height: 1.45; font-weight: 500; }
+    .todo-item.done .todo-text { text-decoration: line-through; color: var(--text-tertiary); font-weight: 400; }
+    .todo-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+    .prio-badge {
+      padding: 3px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+    .badge-high { background: #EEEDFE; color: #3C3489; }
+    .badge-med  { background: #FAEEDA; color: #633806; }
+    .badge-low  { background: #EAF3DE; color: #27500A; }
+    @media (prefers-color-scheme: dark) {
+      .badge-high { background: #26215C; color: #CECBF6; }
+      .badge-med  { background: #412402; color: #FAC775; }
+      .badge-low  { background: #173404; color: #C0DD97; }
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-tertiary);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex; align-items: center;
+      transition: color 0.15s, background 0.15s;
+    }
+    .del-btn:hover { color: #A32D2D; background: #FCEBEB; }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 3.5rem 0;
+      color: var(--text-tertiary);
+    }
+    .empty i { font-size: 44px; display: block; margin-bottom: 12px; color: var(--purple-200); }
+    .empty p { font-size: 14px; }
+
+    /* ── Footer ── */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 0.5px solid var(--border);
+    }
+    .footer span { font-size: 13px; color: var(--text-secondary); }
+    .clear-btn {
+      background: transparent;
+      border: none;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.15s;
+    }
+    .clear-btn:hover { color: #A32D2D; }
+
+    @media (max-width: 480px) {
+      body { padding: 1rem 0.75rem 3rem; }
+      .hero { padding: 1.25rem 1.25rem 1.25rem; }
+      .hero-title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="hero">
+    <div class="hero-greeting" id="greeting">Good morning</div>
+    <div class="hero-title">Here's your day</div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total</div></div>
+      <div class="stat"><div class="stat-num" id="s-active">0</div><div class="stat-label">Active</div></div>
+      <div class="stat"><div class="stat-num" id="s-done">0</div><div class="stat-label">Done</div></div>
+    </div>
+  </div>
+
+  <div class="input-card">
+    <div class="input-row">
+      <input type="text" id="task-input" placeholder="What needs to get done?" autocomplete="off" />
+      <button class="add-fab" onclick="addTask()" aria-label="Add task">
+        <i class="ti ti-plus"></i>
+      </button>
+    </div>
+    <div class="divider"></div>
+    <div class="prio-row">
+      <span class="prio-label">Priority:</span>
+      <button class="prio-chip sel-high" onclick="setPrio('high',this)"><i class="ti ti-flame"></i> High</button>
+      <button class="prio-chip" onclick="setPrio('med',this)"><i class="ti ti-minus"></i> Medium</button>
+      <button class="prio-chip" onclick="setPrio('low',this)"><i class="ti ti-leaf"></i> Low</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+    <button class="filter-btn" onclick="setFilter('done',this)">Done</button>
+  </div>
+
+  <div class="section-label" id="section-label">Tasks</div>
+  <div class="todo-list" id="todo-list"></div>
+
+  <div class="footer">
+    <span id="count-label"></span>
+    <button class="clear-btn" onclick="clearDone()">Clear completed</button>
+  </div>
+
+</div>
+
+<script>
+  const hr = new Date().getHours();
+  document.getElementById('greeting').textContent =
+    hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+
+  let todos = [
+    { id:1, text:'Review project proposal', done:false, priority:'high', added:'Today' },
+    { id:2, text:'Reply to client emails',  done:false, priority:'med',  added:'Today' },
+    { id:3, text:'Go for a 30-min walk',    done:true,  priority:'low',  added:'Today' },
+    { id:4, text:'Read 20 pages',           done:false, priority:'low',  added:'Today' },
+  ];
+  let filter = 'all', selPrio = 'high', nextId = 5;
+
+  function setPrio(p, el) {
+    selPrio = p;
+    document.querySelectorAll('.prio-chip').forEach(b => b.className = 'prio-chip');
+    el.classList.add('sel-' + p);
+  }
+
+  function addTask() {
+    const inp  = document.getElementById('task-input');
+    const text = inp.value.trim();
+    if (!text) return;
+    todos.unshift({ id: nextId++, text, done: false, priority: selPrio, added: 'Today' });
+    inp.value = '';
+    render();
+  }
+
+  document.getElementById('task-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  function toggle(id) {
+    todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+    render();
+  }
+
+  function del(id) {
+    todos = todos.filter(t => t.id !== id);
+    render();
+  }
+
+  function setFilter(f, el) {
+    filter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  }
+
+  function clearDone() {
+    todos = todos.filter(t => !t.done);
+    render();
+  }
+
+  function render() {
+    const total  = todos.length;
+    const done   = todos.filter(t => t.done).length;
+    const active = total - done;
+
+    document.getElementById('s-total').textContent  = total;
+    document.getElementById('s-active').textContent = active;
+    document.getElementById('s-done').textContent   = done;
+    document.getElementById('count-label').textContent =
+      active === 1 ? '1 task remaining' : active + ' tasks remaining';
+
+    const visible = todos.filter(t =>
+      filter === 'all' ? true : filter === 'done' ? t.done : !t.done
+    );
+    const sectionLabels = { all: 'All tasks', active: 'Active tasks', done: 'Completed' };
+    document.getElementById('section-label').textContent =
+      sectionLabels[filter] + ' · ' + visible.length;
+
+    const list = document.getElementById('todo-list');
+    if (!visible.length) {
+      const msgs  = { all:'No tasks yet — add one above', active:'All caught up! Great work.', done:'Nothing completed yet' };
+      const icons = { all:'ti-checklist', active:'ti-circle-check', done:'ti-clock' };
+      list.innerHTML = `<div class="empty"><i class="ti ${icons[filter]}"></i><p>${msgs[filter]}</p></div>`;
+      return;
+    }
+
+    const badgeClass = { high:'badge-high', med:'badge-med', low:'badge-low' };
+    const badgeLabel = { high:'High', med:'Medium', low:'Low' };
+
+    list.innerHTML = visible.map(t => `
+      <div class="todo-item${t.done ? ' done' : ''}">
+        <button class="check-btn${t.done ? ' checked' : ''}"
+                onclick="toggle(${t.id})"
+                aria-label="${t.done ? 'Mark incomplete' : 'Mark complete'}">
+          <i class="ti ti-check"></i>
+        </button>
+        <div class="todo-body">
+          <div class="todo-text">${t.text}</div>
+          <div class="todo-sub">${t.added}</div>
+        </div>
+        <span class="prio-badge ${badgeClass[t.priority]}">${badgeLabel[t.priority]}</span>
+        <button class="del-btn" onclick="del(${t.id})" aria-label="Delete task">
+          <i class="ti ti-trash"></i>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>
